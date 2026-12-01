@@ -13,10 +13,15 @@ on:
         type: string
         default: amd64
         required: false
+      extra_tags:
+        description: "Extra space-separated image tags, e.g. a release version"
+        type: string
+        default: ""
+        required: false
 
 env:
   IMAGE_NAME: ${{ github.event.repository.name }}
-  IMAGE_TAGS: latest ${{ github.sha }}
+  IMAGE_TAGS: latest ${{ github.sha }} ${{ inputs.extra_tags }}
   IMAGE_REGISTRY: ghcr.io/${{ github.repository_owner }}
   REGISTRY_USER: ${{ github.actor }}
   REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
