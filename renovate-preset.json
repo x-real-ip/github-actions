@@ -1,0 +1,56 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared Renovate config for all x-real-ip repositories. Use it with \"extends\": [\"github>x-real-ip/github-actions:renovate-preset\"].",
+  "extends": ["config:recommended", ":dependencyDashboard"],
+  "timezone": "Europe/Amsterdam",
+  "labels": ["dependencies"],
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 20,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "A version on the line under a '# renovate: datasource=... depName=...' comment.",
+      "managerFilePatterns": ["/\\.ya?ml$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(?:\\s+versioning=(?<versioning>\\S+))?(?:\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n[^\\n:]*:\\s*\"?(?<currentValue>[^\"\\s#]+)\"?"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Own images are deployed by each repo's CI (gitops update-manifest), not by Renovate.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/x-real-ip/**"],
+      "enabled": false
+    },
+    {
+      "description": "Database majors need a data migration: upgrade those by hand.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgres", "docker.io/postgres", "docker.io/library/postgres"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Libraries and actions: weekly, like Dependabot did. Images, charts and tools stay daily.",
+      "matchManagers": ["npm", "pep621", "pip_requirements", "github-actions", "ansible-galaxy", "terraform"],
+      "schedule": ["before 9am on monday"]
+    },
+    {
+      "description": "One PR for all minor and patch npm updates; majors get their own PR.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm minor and patch"
+    },
+    {
+      "description": "One PR for all minor and patch Python updates; majors get their own PR.",
+      "matchManagers": ["pep621", "pip_requirements"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Python minor and patch"
+    },
+    {
+      "description": "All GitHub Actions in one PR.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions"
+    }
+  ]
+}
